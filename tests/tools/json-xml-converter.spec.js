@@ -259,7 +259,9 @@ test('invalid XML reports line and column in the status bar', async ({ page }) =
   const status = page.locator('#left-status .status-text');
   await expect(status).toHaveClass(/error/);
   await expect(status).toContainText('Line 2, column');
-  await expect(status).toContainText('mismatch');
+  // Chromium's wording changed ("tag mismatch" -> "Unexpected closing tag: c != b").
+  await expect(status).toContainText(/mismatch|closing tag/i);
+  await expect(status).not.toContainText('Below is a rendering');
   await expect(page.locator('#right-status')).toContainText('Waiting for valid XML');
 
   const error = await page.evaluate(() => {

@@ -657,10 +657,12 @@ function xmlFormatOptions() {
 /* DOMParser reports errors as a <parsererror> element rather than throwing,
  * and each engine words it differently:
  *   Chromium/WebKit: "…error on line 2 at column 11: Opening and ending tag mismatch…"
+ *                    (newer Chromium: "Unexpected closing tag: c != b", with the
+ *                    "Below is a rendering…" trailer on the same line)
  *   Firefox:         "XML Parsing Error: mismatched tag…\nLocation: …\nLine Number 2, Column 11:"
  * Pull out line, column and the message so the status bar reads as one line. */
 function describeXmlError(text) {
-    const raw = String(text || '');
+    const raw = String(text || '').replace(/\s*Below is a rendering of the page up to the first error\.?/gi, '\n');
     let match = raw.match(/line (\d+) at column (\d+):\s*([^\n]*)/i);
     if (match) return { line: Number(match[1]), column: Number(match[2]), reason: match[3].trim() };
     match = raw.match(/XML Parsing Error:\s*([^\n]*)[\s\S]*?Line Number (\d+), Column (\d+)/i);
